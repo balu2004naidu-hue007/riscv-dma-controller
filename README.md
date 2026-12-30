@@ -1,5 +1,20 @@
 # RISC-V DMA Controller
 
+[**Compare CPU and DMA cycles ↗**](https://balu2004naidu-hue007.github.io/#lab-dma) · [Engineering portfolio](https://balu2004naidu-hue007.github.io/)
+
+Select 16 bytes, then 256 bytes. Setup and polling make DMA slower on the smallest copy. On the larger copy, DMA uses 720 simulated cycles against 2,135 for the CPU loop.
+
+[Validation record](docs/current_validation.md) · [Build and run](#build-and-run) · [Scope](#scope-and-known-limitations)
+
+```mermaid
+flowchart TD
+ CPU[PicoRV32] -->|Configure| DMA[DMA engine]
+ CPU --> ARB[Memory arbiter]
+ DMA --> ARB
+ ARB --> RAM[Memory model]
+ DMA -->|Status| CPU
+```
+
 **Design and Verification of a Fault-Contained RISC-V DMA Controller with Bare-Metal Firmware Driver**
 
 A laptop-only RTL and firmware project implementing a single-channel, 32-bit memory-to-memory DMA controller in SystemVerilog, integrated with an external PicoRV32 RISC-V core and bare-metal C firmware.
