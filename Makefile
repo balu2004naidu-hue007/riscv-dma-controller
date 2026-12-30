@@ -39,6 +39,8 @@ test-cpu: firmware
 	$(VVP) $(BUILD)/picorv32_dma_tb
 
 test-cpu-clang: firmware-clang
+test-cpu-zig: firmware-zig
+test-cpu-clang test-cpu-zig:
 	@test -f third_party/picorv32/picorv32.v || (echo "Run scripts/get_picorv32.sh first"; exit 1)
 	@mkdir -p $(BUILD)
 	$(IVERILOG) -g2012 -s picorv32_dma_tb -o $(BUILD)/picorv32_dma_tb $(RTL) rtl/picorv32_dma_soc.sv third_party/picorv32/picorv32.v tb/picorv32_dma_tb.sv
@@ -76,3 +78,13 @@ view-wave:
 
 clean:
 	rm -rf $(BUILD) __pycache__ model/__pycache__ tests/__pycache__
+
+.PHONY: firmware-zig test-cpu-zig test-system-zig
+test-system-zig: test-all test-cpu-zig
+
+firmware-zig:
+	bash scripts/get_picorv32.sh
+	mkdir -p $(BUILD)
+	$(PYTHON) -m ziglang cc -target riscv32-freestanding-none -mcpu=generic_rv32+zicsr -mabi=ilp32 -msmall-data-limit=0 -Oz -ffreestanding -fno-builtin -nostdlib -Wall -Wextra -Werror -Ifirmware -T firmware/linker.ld -Wl,--gc-sections -o $(BUILD)/dma_firmware_zig.elf firmware/start.S firmware/main.c firmware/dma_driver.c
+	$(PYTHON) -m ziglang objcopy -O binary $(BUILD)/dma_firmware_zig.elf $(BUILD)/dma_firmware.bin
+	$(PYTHON) scripts/bin_to_mem.py $(BUILD)/dma_firmware.bin $(BUILD)/dma_firmware.mem --words 8192

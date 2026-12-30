@@ -144,3 +144,22 @@ Read [known limitations](docs/known_limitations.md) before interpreting or prese
 ## Third-party attribution
 
 PicoRV32 is maintained by YosysHQ. The upstream ISC license text is retained at [third_party/PICORV32_COPYING.txt](third_party/PICORV32_COPYING.txt). The fetch script downloads upstream source separately.
+
+## Reproduce the firmware benchmark on Linux
+
+With Python 3.12 in a virtual environment, Make, Git and Icarus Verilog installed, run the same tests as GitHub Actions.
+
+```bash
+python3 -m pip install ziglang==0.14.1
+make test-system-zig PYTHON=python3
+```
+
+This target fetches PicoRV32 at `ef203c2b0a3fb793280f5114941416c425c5b461` and refuses to replace a modified or mismatched checkout. It builds the RV32I firmware and runs it against the simulated DMA controller.
+
+| Bytes copied | CPU cycles | DMA cycles |
+|---:|---:|---:|
+| 16 | 143 | 237 |
+| 64 | 491 | 321 |
+| 256 | 1883 | 699 |
+
+In this Linux run the CPU won for 16 bytes. At 64 and 256 bytes, the transfer saved more cycles than DMA setup cost. Compiler differences can change the counts in the earlier validation record. Compare CPU and DMA within the same build. These are simulator cycles, with no FPGA timing measurements.
